@@ -1,0 +1,13 @@
+# Per-keyboard ZMK build outputs and local west workspaces
+*/firmware/
+*/out/
+*/build/
+*/build-out/
+*/.west/
+*/zmk/
+*/zephyr/
+*/modules/
+
+# Go binaries
+host/cmd/*/cornd
+host/cmd/*/cornectl

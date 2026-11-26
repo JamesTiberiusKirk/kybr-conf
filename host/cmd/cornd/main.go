@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/darthvader/corne-conf/host/config"
+	"github.com/JamesTiberiusKirk/kybr-conf/host/config"
 	"github.com/godbus/dbus/v5"
 )
 

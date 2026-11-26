@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/darthvader/corne-conf/host/config"
+	"github.com/JamesTiberiusKirk/kybr-conf/host/config"
 )
 
 func main() {
