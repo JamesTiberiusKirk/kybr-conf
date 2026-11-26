@@ -1,0 +1,131 @@
+/*
+ * RGB matrix lighting, identical on both halves (same overlays in the same order: module requirement).
+ * Included by charybdis_left/right.overlay after their rgb_matrix node; layers.h comes from charybdis.dtsi.
+ *
+ * Everything not explicitly lit is OFF (no dimming). Order (later overlays paint on top):
+ *   1. Base: black, plus the three layer thumbs in their layer colours (48 Media purple, 49 Nav teal, 50 Sym green).
+ *   2. Status on Base: BT slot keys 1-5 (central), battery on the outer Shift keys (local per half), Caps Lock.
+ *   3. Per layer (NAV / SYM / MEDIA, topmost only; MAC and MAC_NAV are invisible): a black all-leds overlay
+ *      fully replaces the board (this also hides the status lights), then only that layer's keys that do
+ *      something light in the layer colour and the held thumb in white.
+ * Colours (hue, 100% sat): BASE 220, NAV 170 teal 0x00ffd4, SYM green 0x00ff00, MEDIA 275 purple 0x9500ff.
+ * Key lists are the lit keys of the page "Charybdis Miryoku" v2 tab (positions as in the keymap).
+ */
+
+#define OVL_KEYS(n, cond, ks, rgb)                                                       \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        condition = <&cond>;                                                             \
+        keys = <ks>;                                                                     \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-solid"; color = <rgb>; };       \
+    };
+#define OVL_BASE(n, ks, rgb)                                                             \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        keys = <ks>;                                                                     \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-solid"; color = <rgb>; };       \
+    };
+#define OVL_ALL(n, cond, rgb)                                                            \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        condition = <&cond>;                                                             \
+        all-leds;                                                                        \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-solid"; color = <rgb>; };       \
+    };
+#define OVL_LOCAL(n, cond, ks, rgb)                                                      \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        condition = <&cond>;                                                             \
+        keys = <ks>;                                                                     \
+        local;                                                                           \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-solid"; color = <rgb>; };       \
+    };
+#define OVL_PULSE(n, cond, ks, rgb)                                                      \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        condition = <&cond>;                                                             \
+        keys = <ks>;                                                                     \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-breathe"; color = <rgb>; duration = <1600>; }; \
+    };
+
+#define BT_COND(i)                                                                       \
+    bt##i##_on: bt##i##_on { compatible = "keypaw,rgb-condition-endpoint"; transport = "ble"; profile = <i>; state = "connected"; }; \
+    bt##i##_dis: bt##i##_dis { compatible = "keypaw,rgb-condition-endpoint"; transport = "ble"; profile = <i>; state = "disconnected"; }; \
+    bt##i##_open: bt##i##_open { compatible = "keypaw,rgb-condition-endpoint"; transport = "ble"; profile = <i>; state = "open"; };
+
+/ {
+    rgb_conditions: rgb_conditions {
+        compatible = "keypaw,rgb-conditions";
+
+        cond_caps: cond_caps { compatible = "keypaw,rgb-condition-caps-lock"; };
+
+        // topmost-only layer conditions; NAV also counts while MAC_NAV is on top of it
+        top_nav: top_nav { compatible = "keypaw,rgb-condition-layer"; layer = <NAV>; only-topmost; };
+        top_mac_nav: top_mac_nav { compatible = "keypaw,rgb-condition-layer"; layer = <MAC_NAV>; only-topmost; };
+        cond_nav: cond_nav { compatible = "keypaw,rgb-condition-or"; conditions = <&top_nav &top_mac_nav>; };
+        cond_sym: cond_sym { compatible = "keypaw,rgb-condition-layer"; layer = <SYM>; only-topmost; };
+        cond_media: cond_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
+
+        // battery of the half evaluating it (overlays below are `local`)
+        bat_ok: bat_ok { compatible = "keypaw,rgb-condition-battery"; above = <49>; };
+        bat_mid: bat_mid { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; };
+        bat_low: bat_low { compatible = "keypaw,rgb-condition-battery"; below = <20>; };
+
+        BT_COND(0) BT_COND(1) BT_COND(2) BT_COND(3) BT_COND(4)
+    };
+};
+
+&rgb_matrix {
+    initial-on;
+    initial-brightness = <60>;
+    max-brightness = <60>;
+    idle-brightness = <0>; /* blank when ZMK goes idle */
+
+    // 1. Base
+    base: base {
+        compatible = "keypaw,rgb-overlay";
+        all-leds;
+        fx_base: fx_base { compatible = "keypaw,rgb-matrix-solid"; color = <0xffa050>; };  /* warm white */
+    };
+
+    // Base: only the three layer thumbs (Media / Nav / Sym), always on, in their layer colours
+    OVL_BASE(ov_base_media, 48, 0x9500ff)
+    OVL_BASE(ov_base_nav, 49, 0x00ffd4)
+    OVL_BASE(ov_base_sym, 50, 0x00ff00)
+
+    // 2. Status. Only the active BT slot's state is known to the module: green = connected,
+    //    blue pulse = connecting/bonded but not connected, red pulse = open (nothing paired).
+    //    Inactive slots show Base blue (no paired/empty info for them).
+    OVL_PULSE(ov_bt0_dis, bt0_dis, 1, 0x3d8bff)
+    OVL_PULSE(ov_bt0_open, bt0_open, 1, 0xff3b3b)
+    OVL_KEYS(ov_bt0_on, bt0_on, 1, 0x2ee66b)
+    OVL_PULSE(ov_bt1_dis, bt1_dis, 2, 0x3d8bff)
+    OVL_PULSE(ov_bt1_open, bt1_open, 2, 0xff3b3b)
+    OVL_KEYS(ov_bt1_on, bt1_on, 2, 0x2ee66b)
+    OVL_PULSE(ov_bt2_dis, bt2_dis, 3, 0x3d8bff)
+    OVL_PULSE(ov_bt2_open, bt2_open, 3, 0xff3b3b)
+    OVL_KEYS(ov_bt2_on, bt2_on, 3, 0x2ee66b)
+    OVL_PULSE(ov_bt3_dis, bt3_dis, 4, 0x3d8bff)
+    OVL_PULSE(ov_bt3_open, bt3_open, 4, 0xff3b3b)
+    OVL_KEYS(ov_bt3_on, bt3_on, 4, 0x2ee66b)
+    OVL_PULSE(ov_bt4_dis, bt4_dis, 5, 0x3d8bff)
+    OVL_PULSE(ov_bt4_open, bt4_open, 5, 0xff3b3b)
+    OVL_KEYS(ov_bt4_on, bt4_on, 5, 0x2ee66b)
+    // battery on the outer Shift keys (36 left, 47 right); each half renders its own charge
+    OVL_LOCAL(ov_bat_ok, bat_ok, 36 47, 0x2ee66b)
+    OVL_LOCAL(ov_bat_mid, bat_mid, 36 47, 0xffd21a)
+    OVL_LOCAL(ov_bat_low, bat_low, 36 47, 0xff3b3b)
+    // host Caps Lock (Caps Word is not visible to the module: ZMK exposes no state/event for it)
+    OVL_KEYS(ov_caps, cond_caps, 36 47, 0xff3b3b)
+
+    // 3. Layers
+    OVL_ALL(ov_nav_dark, cond_nav, 0x000000)
+    OVL_KEYS(ov_nav_lit, cond_nav, 1 2 3 4 5 6 7 8 9 10 11 16 18 19 20 21 22 23 30 31 32 33 34 42 43 44 45 46 55, 0x00ffd4)
+    OVL_KEYS(ov_nav_held, cond_nav, 49, 0xf4f6f8)
+    OVL_ALL(ov_sym_dark, cond_sym, 0x000000)
+    OVL_KEYS(ov_sym_lit, cond_sym, 18 19 20 21 22 30 31 32 33 34 42 43 44 45, 0x00ff00)
+    OVL_KEYS(ov_sym_held, cond_sym, 50, 0xf4f6f8)
+    OVL_ALL(ov_media_dark, cond_media, 0x000000)
+    OVL_KEYS(ov_media_lit, cond_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
+    OVL_KEYS(ov_media_held, cond_media, 48, 0xf4f6f8)
+};

@@ -13,7 +13,7 @@ This file is the context handover from that session; the rest of its context is 
 - `charybdis/` — Charybdis 4x6 firmware (see below). Based on Vzhao-L/zmk-for-charybdis @ 45ee4baf5dc7 (plain copy, no history, its `.github/` dropped); keymap since rewritten (v2).
   - `config/` — `charybdis.keymap`, `charybdis.conf`, `charybdis.json`, `west.yml` (pins ZMK main + `badjeff/zmk-pmw3610-driver`), `boards/shields/charybdis/` (shield defs, `charybdis_right.overlay` has the trackball + listener layer overrides).
   - `config/layers.h` — single source of layer numbers; included via `charybdis.dtsi` (not from the keymap: a second include breaks the ninja dep graph), the overlay and the C files.
-  - `extras/` — Zephyr module (`zephyr/module.yml`, `CMakeLists.txt`, `Kconfig`, `src/`), passed by `build.sh` via `-DZMK_EXTRA_MODULES=/workspace/extras`. Named `extras` because ZMK already has a module named "module". Central-only C: `mac_mode.c` (Mac layer by BT profile), `layer_color.c` (layer LED colour + split sync).
+  - `extras/` — Zephyr module (`zephyr/module.yml`, `CMakeLists.txt`, `Kconfig`, `src/`), passed by `build.sh` via `-DZMK_EXTRA_MODULES=/workspace/extras`. Named `extras` because ZMK already has a module named "module". Central-only C: `mac_mode.c` (Mac layer by BT profile).
   - `build.yaml` — unused (leftover from CI; CI is gone).
   - `build.sh` — Docker build like Corne's → `firmware/charybdis_{left,right}.uf2`. Studio over USB on the RIGHT (central).
   - `flash` — same as Corne's; `.flash-sides` gets recreated on first flash.
@@ -47,17 +47,16 @@ This file is the context handover from that session; the rest of its context is 
 
 ### LEDs and trackball
 
-- 29 left + 27 right per-key LEDs, driven as underglow (`zmk,underglow`) — no per-key control without a module like zmk-rgb-matrix.
-- `extras/src/layer_color.c`: whole board is one solid colour per active layer (full saturation: Base blue hue 220, Nav teal 170, Sym green 120, Media purple 275). Synced to the left half via `rgb_ug` split invoke. Full LED state (effect, colour+brightness, on/off) is resent to the left ~2 s after it connects (timing assumption).
+- 29 left + 27 right per-key LEDs (WS2812 over SPI3, P0.10), see the next bullet.
+- LEDs: `gudzpoz/zmk-rgb-matrix` pinned `3f1ce9b` replaces ZMK underglow; per-half `keypaw,rgb-matrix` node `rgb` in the shield overlays, `mapping` = key position under each LED in chain order (measured on hardware: chains start at the thumbs, then zig-zag column by column from the inner column, bottom to top; thumbs confirmed). All lighting is in `boards/shields/charybdis/charybdis_rgb.dtsi` (identical on both halves, overlays composite in declaration order). Everything not explicitly lit is OFF (no dimming): Base = whole board warm white (0xffa050) with the three layer thumbs 48/49/50 in purple/teal/green on top; on Base the BT slot keys 1-5 show the active slot (green connected, blue pulse bonded-not-connected, red pulse open), outer Shift keys show each half's own battery (green 50%+, yellow 20-49, red <20) and host Caps Lock (red); NAV/SYM/MEDIA (topmost only, MAC/MAC_NAV ignored) cover the board with a black overlay (hides status lights), then light only the keys that do something in the layer colour (teal 0x00ffd4 / green 0x00ff00 / purple 0x9500ff) and the held thumb white. Not reproducible vs the Fraedi page: Caps Word light (ZMK exposes no state; only host Caps Lock) and paired/empty state of inactive BT slots (module only knows the active profile). `idle-brightness = 0` blanks LEDs on idle; Media keys `&rgb_matrix RGB_TOG/BRI/BRD`. `extras/src/layer_color.c` deleted.
 - Power (`charybdis.conf`): LEDs auto-off after 30 s idle (`ZMK_IDLE_TIMEOUT`), deep sleep after 30 min (`ZMK_IDLE_SLEEP_TIMEOUT`). The left-half connect sync skips on/off while the central is idle.
-- Gotcha: ZMK saves the idle auto-off as the persisted LED state, and deep-sleep wake is a reboot, so the central could boot with LEDs off (left stayed lit because the central pushes ON to it). `layer_color.c` forces ext power + LEDs on at the 5 s boot update, so RGB_TOG state is not kept across reboots. If the right half is dark: tap Media RGB_TOG (key right of Q row) or `settings_reset`.
 - `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n`: RGB off no longer cuts LED power; Ext pwr key removed. RGB fx/hue/sat keys removed from Media.
 - Trackball (overlay, DT props on the `pixart,pmw3610-alt` node): `cpi = <400>`, `swap-xy; invert-x; invert-y;` (hardware-verified: old orientation 90 + invert X needed invert-y on the new driver), 125 Hz ~ `CONFIG_PMW3610_ALT_REPORT_INTERVAL_MIN=8`, `PMW3610_ALT_INIT_POWER_UP_EXTRA_DELAY_MS=1000`. Scroll feel = mapper + Y invert + scalers 1/7 and 1/10 (approx. old SCROLL_TICK 70, tune on hardware); slow = `zip_xy_scaler 1 2` (old SNIPE_CPI 200).
 
 ## Planned / open
 
 - (a) Flash + hardware test (back up `CURRENT.UF2` first): thumb order, tap/hold balanced timing, Z lock/unlock, scroll on Nav / slow on Sym, slot-5 Mac mode, layer colours on both halves, trackball with RGB off. If the ball still works with RGB off, re-enable the ext-power cut for battery.
-- (b) Later: zmk-rgb-matrix (needs LED mapping) for per-key layer/BT/battery indicators; would replace underglow and `layer_color.c`. First flash of the main port: verify typing, trackball direction/scroll/slow, `&tog` locks, encoder, Studio; run `settings_reset` on both halves if behaviour is odd.
+- (b) Step 2: per-layer colours, Mac/BT/battery indicators via rgb-matrix overlays once the LED order is confirmed.
 - Layer BLE service: copy per keyboard for now; maybe a shared ZMK module later.
 - Corne build may not actually compile `layer_ble_service.c` (unverified — no object in the stale `build-out`).
 - Old "Keyboard Upgrade Plan" Fraedi page (#legends) holds the superseded merged-layout spec; the "Port the merged layout" item is dropped.

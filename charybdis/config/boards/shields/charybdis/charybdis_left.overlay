@@ -5,6 +5,7 @@
  */
 
 #include "charybdis.dtsi"
+#include <dt-bindings/keypaw/rgb_matrix.h>
 
 &kscan0 {
 	col-gpios
@@ -63,3 +64,16 @@
     };
 };
 
+// Per-key RGB: mapping = key position under each LED, in chain order.
+// Measured on hardware (thumbs confirmed).
+/ {
+    rgb_matrix: rgb {
+        compatible = "keypaw,rgb-matrix";
+        #binding-cells = <2>;
+        strip = <&led_strip>;
+        physical-layout = <&physical_layout_0>;
+        mapping = <54 53 48 49 50  41 29 17 5  4 16 28 40  39 27 15 3  2 14 26 38  37 25 13 1  0 12 24 36>;
+    };
+};
+
+#include "charybdis_rgb.dtsi"

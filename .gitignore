@@ -9,6 +9,7 @@
 */modules/
 */zmk-pmw3610-driver/
 */optional/
+*/zmk-rgb-matrix/
 
 # Go binaries
 host/cmd/*/cornd
