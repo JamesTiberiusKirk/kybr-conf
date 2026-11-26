@@ -7,7 +7,7 @@ set -o pipefail  # Catch errors in pipes
 echo "Cleaning up old firmware"
 rm -rf ./firmware/
 
-DOCKER_IMAGE="zmkfirmware/zmk-build-arm:stable"
+DOCKER_IMAGE="zmkfirmware/zmk-build-arm:4.1"
 
 echo "Building Charybdis firmware..."
 echo ""
@@ -24,7 +24,7 @@ if ! docker run --rm \
         set -e  # Exit on error inside docker
         [ ! -d .west ] && west init -l config/ || echo 'Workspace already initialized'
         west update
-        west build -s zmk/app -b nice_nano_v2 -d build-out/left -- -DSHIELD=charybdis_left -DZMK_CONFIG=/workspace/config -DZMK_EXTRA_MODULES=/workspace/extras -DCMAKE_PREFIX_PATH=/workspace/zephyr/share/zephyr-package/cmake
+        west build -s zmk/app -b nice_nano//zmk -d build-out/left -- -DSHIELD=charybdis_left -DZMK_CONFIG=/workspace/config -DZMK_EXTRA_MODULES=/workspace/extras -DCMAKE_PREFIX_PATH=/workspace/zephyr/share/zephyr-package/cmake
         mkdir -p firmware
         cp build-out/left/zephyr/zmk.uf2 firmware/charybdis_left.uf2
     "; then
@@ -44,7 +44,7 @@ if ! docker run --rm \
     "$DOCKER_IMAGE" \
     sh -c "
         set -e  # Exit on error inside docker
-        west build -s zmk/app -b nice_nano_v2 -d build-out/right -S studio-rpc-usb-uart -- -DSHIELD=charybdis_right -DZMK_CONFIG=/workspace/config -DZMK_EXTRA_MODULES=/workspace/extras -DCMAKE_PREFIX_PATH=/workspace/zephyr/share/zephyr-package/cmake
+        west build -s zmk/app -b nice_nano//zmk -d build-out/right -S studio-rpc-usb-uart -- -DSHIELD=charybdis_right -DZMK_CONFIG=/workspace/config -DZMK_EXTRA_MODULES=/workspace/extras -DCMAKE_PREFIX_PATH=/workspace/zephyr/share/zephyr-package/cmake
         mkdir -p firmware
         cp build-out/right/zephyr/zmk.uf2 firmware/charybdis_right.uf2
     "; then

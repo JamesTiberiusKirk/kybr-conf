@@ -5,6 +5,9 @@
  */
  
 #include "charybdis.dtsi"
+#include <dt-bindings/zmk/input_transform.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <input/processors.dtsi>
 
 &default_transform {
     col-offset = <6>;
@@ -51,12 +54,17 @@
 
     trackball: trackball@0 {
         status = "okay";
-        compatible = "pixart,pmw3610";
+        compatible = "pixart,pmw3610-alt";
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        scroll-layers = <NAV MAC_NAV>;   // trackball scrolls while Nav is topmost (MAC_NAV sits above NAV in Mac mode)
-        snipe-layers = <SYM>;            // precise/slow while Sym is topmost
+        cpi = <400>;
+        swap-xy;   // old CONFIG_PMW3610_ORIENTATION_90 (direction unverified on hardware)
+        invert-x;
+        invert-y;  // hardware-tested: Y was flipped with swap-xy + invert-x only
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
     };
 };
 
@@ -111,6 +119,21 @@
     trackball_listener {
         compatible = "zmk,input-listener";
         device = <&trackball>;
+        // First matching override wins and matches ANY active layer, so list them topmost first:
+        // MEDIA (plain pointer) > SYM (slow) > MAC_NAV / NAV (scroll).
+        media {
+            layers = <MEDIA>;
+        };
+        slow {
+            layers = <SYM>;
+            input-processors = <&zip_xy_scaler 1 2>;
+        };
+        scroll {
+            layers = <MAC_NAV NAV>;
+            // ball -> wheel (driver invert-y already gives the right scroll direction), ~1 wheel step per 70 counts (old SCROLL_TICK)
+            input-processors = <&zip_xy_to_scroll_mapper>,
+                               <&zip_scroll_scaler 1 7>, <&zip_scroll_scaler 1 10>;
+        };
     };
 };
 

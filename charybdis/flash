@@ -6,14 +6,15 @@
 set -e
 cd "$(dirname "$0")"
 
-# clone boards (Daxiong) label the drive DXNICEBOOT instead of NICENANO (handled in wait_board)
-DEV=/dev/disk/by-label/NICENANO
+# Bootloader drive: NICENANO, or DXNICEBOOT on the clone (Daxiong) boards.
+# Found via lsblk because /dev/disk/by-label/ isn't always created.
 SIDES=.flash-sides
+
+find_dev() { lsblk -rpno NAME,LABEL | awk '$2 == "NICENANO" || $2 == "DXNICEBOOT" {print $1; exit}'; }
 
 wait_board() {
     echo "→ double-tap reset on ${1:-a} half..."
-    until [ -e /dev/disk/by-label/NICENANO ] || [ -e /dev/disk/by-label/DXNICEBOOT ]; do sleep 0.5; done
-    [ -e /dev/disk/by-label/DXNICEBOOT ] && DEV=/dev/disk/by-label/DXNICEBOOT
+    until DEV=$(find_dev) && [ -n "$DEV" ]; do sleep 0.5; done
     udevadm settle 2>/dev/null || true
     serial=$(udevadm info --query=property --name="$DEV" 2>/dev/null | sed -n 's/^ID_SERIAL_SHORT=//p')
     [ -n "$serial" ] || { echo "✗ couldn't read board serial"; exit 1; }
@@ -23,8 +24,14 @@ flash_board() {
     local side=$1 uf2="firmware/charybdis_$1.uf2"
     [ -f "$uf2" ] || { echo "✗ $uf2 missing, run ./build first"; exit 1; }
 
-    local mnt
-    mnt=$(findmnt -n -o TARGET "$DEV" || true)
+    # give the desktop automounter (gvfs) a few seconds before mounting ourselves;
+    # udisksctl from a non-session shell gets refused by polkit
+    local mnt i
+    for i in $(seq 20); do
+        mnt=$(findmnt -n -o TARGET "$DEV" || true)
+        [ -n "$mnt" ] && break
+        sleep 0.5
+    done
     if [ -z "$mnt" ]; then
         udisksctl mount -b "$DEV" >/dev/null
         mnt=$(findmnt -n -o TARGET "$DEV")

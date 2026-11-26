@@ -12,6 +12,7 @@
 
 #include <zephyr/bluetooth/conn.h>
 
+#include <drivers/ext_power.h>
 #include <zmk/activity.h>
 #include <zmk/behavior.h>
 #include <zmk/split/central.h>
@@ -66,6 +67,17 @@ static uint32_t current_hsb(int layer) {
 
 static void color_work_fn(struct k_work *work) {
     int layer = current_layer();
+
+    if (shown == -1) {
+        /* Boot: settings can restore "LEDs off" (ZMK saves the idle auto-off as the user state, and
+         * deep-sleep wake is a reboot) or "ext power off". Force both on once; on/off from the
+         * RGB_TOG key is therefore not kept across reboots. */
+        const struct device *ep = DEVICE_DT_GET_ANY(zmk_ext_power_generic);
+        if (ep && device_is_ready(ep)) {
+            ext_power_enable(ep);
+        }
+        zmk_rgb_underglow_on();
+    }
 
     if (shown == -1 || (layer != shown && zmk_rgb_underglow_calc_effect(0) != 0)) {
         rgb_send(RGB_EFS_CMD, 0); /* solid; persists, so not every time */

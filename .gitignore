@@ -8,6 +8,7 @@
 */zephyr/
 */modules/
 */zmk-pmw3610-driver/
+*/optional/
 
 # Go binaries
 host/cmd/*/cornd

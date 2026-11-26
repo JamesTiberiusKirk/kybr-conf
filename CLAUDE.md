@@ -11,9 +11,9 @@ This file is the context handover from that session; the rest of its context is 
   - `src/layer_ble_service.c`, `Kconfig`, `dts/` — custom BLE GATT service publishing the active layer (central only).
   - `build.sh` / `build` — Docker builds (`zmkfirmware/zmk-build-arm:stable`) → `firmware/corne_{left,right}.uf2`. `build` adds Studio over USB on the left.
 - `charybdis/` — Charybdis 4x6 firmware (see below). Based on Vzhao-L/zmk-for-charybdis @ 45ee4baf5dc7 (plain copy, no history, its `.github/` dropped); keymap since rewritten (v2).
-  - `config/` — `charybdis.keymap`, `charybdis.conf`, `charybdis.json`, `west.yml` (pulls `zmk-pmw3610-driver`), `boards/shields/charybdis/` (shield defs, `charybdis_right.overlay` has the trackball).
+  - `config/` — `charybdis.keymap`, `charybdis.conf`, `charybdis.json`, `west.yml` (pins ZMK main + `badjeff/zmk-pmw3610-driver`), `boards/shields/charybdis/` (shield defs, `charybdis_right.overlay` has the trackball + listener layer overrides).
   - `config/layers.h` — single source of layer numbers; included via `charybdis.dtsi` (not from the keymap: a second include breaks the ninja dep graph), the overlay and the C files.
-  - `extras/` — Zephyr module (`zephyr/module.yml`, `CMakeLists.txt`, `Kconfig`, `dts/bindings/`, `src/`), passed by `build.sh` via `-DZMK_EXTRA_MODULES=/workspace/extras`. Named `extras` because ZMK already has a module named "module". Central-only C: `layer_lock.c` (`&lk`), `mac_mode.c` (Mac layer by BT profile), `layer_color.c` (layer LED colour + split sync).
+  - `extras/` — Zephyr module (`zephyr/module.yml`, `CMakeLists.txt`, `Kconfig`, `src/`), passed by `build.sh` via `-DZMK_EXTRA_MODULES=/workspace/extras`. Named `extras` because ZMK already has a module named "module". Central-only C: `mac_mode.c` (Mac layer by BT profile), `layer_color.c` (layer LED colour + split sync).
   - `build.yaml` — unused (leftover from CI; CI is gone).
   - `build.sh` — Docker build like Corne's → `firmware/charybdis_{left,right}.uf2`. Studio over USB on the RIGHT (central).
   - `flash` — same as Corne's; `.flash-sides` gets recreated on first flash.
@@ -25,7 +25,7 @@ This file is the context handover from that session; the rest of its context is 
 ## Charybdis 4x6 (AliExpress, wireless, per-key RGB)
 
 - Runs ZMK; BLE/USB name `XI-MK1_2`, USB `1d50:615e`.
-- Firmware source: https://github.com/Vzhao-L/zmk-for-charybdis (fork of HeeTuic/zmk-for-charybdis). ZMK v0.3, `nice_nano_v2`, shield `charybdis_left/right`, PMW3610 driver from `DoctorWangWang/zmk-pmw3610-driver`. Already has `CONFIG_BT_CTLR_PHY_2M=n`.
+- Firmware source: https://github.com/Vzhao-L/zmk-for-charybdis (fork of HeeTuic/zmk-for-charybdis), since ported to **ZMK main** (post-v0.3.0, Zephyr 4.1): zmk pinned `4de3133` (2026-11-14), `badjeff/zmk-pmw3610-driver` pinned `44b4a76` (compatible `pixart,pmw3610-alt`, `CONFIG_PMW3610_ALT_*`). Docker image `zmkfirmware/zmk-build-arm:4.1`, board `nice_nano//zmk`, shield `charybdis_left/right`. Has `CONFIG_BT_CTLR_PHY_2M=n`. **Rollback** to ZMK v0.3: git commit `c1e6d96` (rebuild; needs its old west workspace) or the stock firmware in `charybdis/stock/`. CI workflow/`build.yaml` still target v0.3 (`nice_nano_v2`) and are not updated.
 - **Right half (trackball) is the central.** Only it does USB HID and ZMK Studio over USB (`/dev/ttyACM0`, group `uucp`). Left half over USB = charge only (0 interfaces).
 - Studio locking is off (no `&studio_unlock` needed).
 - Before first flash: back up `CURRENT.UF2` from each half's `NICENANO` drive. Done: stock firmware is in `charybdis/stock/{left,right}.uf2`.
@@ -38,9 +38,9 @@ This file is the context handover from that session; the rest of its context is 
 - Miryoku-based, QWERTY, no home row mods. Spec/visual: Fraedi page "Charybdis Miryoku" https://fraedi.ai/artifacts/2ecbd066-1eca-4192-ae3e-97c654237b2b (v2 tab).
 - Layers (`layers.h`): BASE 0, MAC 1, NAV 2, MAC_NAV 3, SYM 4, MEDIA 5. Base thumbs: `u_lt` MEDIA/Esc, NAV/Space, SYM/Tab, then Enter, Space, LMB, RMB, Backspace; NAV adds Del on the right bottom thumb.
 - Left thumbs (hold-tap `&u_lt`, balanced, 200 ms): Esc = Media, Space = Nav, Tab = Sym. Right thumbs: Enter, Space; right bottom Backspace (Del on Nav). Left bottom thumbs: LMB, RMB.
-- Lock: Z on NAV/SYM/MEDIA is `&lk <layer>` (`extras/src/layer_lock.c`); press Z again to unlock. Lock steps aside while another layer is held. NAV/SYM/MEDIA thumbs are transparent so layer keys still work while locked.
+- Lock: Z on NAV/SYM/MEDIA is `&tog <layer>` (ZMK main native layer locking: hold the thumb, tap Z, release; press Z again to unlock). Our own `&lk` is gone, so no "one lock at a time" and no "lock steps aside while another layer is held" (a locked MEDIA hides a held NAV). NAV/SYM/MEDIA thumbs are transparent so layer keys still work while locked.
 - NAV: F-keys on the number row, clipboard/arrows/Home/End/PgUp/PgDn on the right. SYM: bracket/symbol grid on the right hand. MEDIA: BT select/clear, RGB toggle/brightness, volume/media, output toggle.
-- No auto-mouse. Trackball scrolls while NAV (or MAC_NAV) is the topmost layer and goes slow/precise while SYM is topmost (`scroll-layers`/`snipe-layers` in `charybdis_right.overlay`, driver compares against the highest active layer).
+- No auto-mouse. Trackball scrolls while NAV (or MAC_NAV) is active and goes slow (x1/2) while SYM is active, via `zmk,input-listener` layer overrides in `charybdis_right.overlay` (first match wins, so declared MEDIA > SYM > MAC_NAV/NAV; MEDIA is an empty override = plain pointer).
 - Mac mode: BT slot 5 (profile index 4) activates MAC (`extras/src/mac_mode.c`); conditional layer MAC+NAV → MAC_NAV swaps clipboard / Home / End / PrtSc to Cmd variants. USB is always Linux.
 - Num layer kept commented out at the end of the keymap (no key reaches it). Fun, Mouse, Scroll and Slow layers deleted.
 - Original (stock) keymap, for reference only: layer 0 base, purple thumb `&to 1`, layer 1 had BT_NXT/BT_CLR/RGB keys, layers 2-10 empty, no `&bootloader` key. Now `&boot` / `&bt_clr` are double-tap-guarded keys on NAV/SYM/MEDIA (`boot`, `bt_clr` in the keymap).
@@ -50,13 +50,14 @@ This file is the context handover from that session; the rest of its context is 
 - 29 left + 27 right per-key LEDs, driven as underglow (`zmk,underglow`) — no per-key control without a module like zmk-rgb-matrix.
 - `extras/src/layer_color.c`: whole board is one solid colour per active layer (full saturation: Base blue hue 220, Nav teal 170, Sym green 120, Media purple 275). Synced to the left half via `rgb_ug` split invoke. Full LED state (effect, colour+brightness, on/off) is resent to the left ~2 s after it connects (timing assumption).
 - Power (`charybdis.conf`): LEDs auto-off after 30 s idle (`ZMK_IDLE_TIMEOUT`), deep sleep after 30 min (`ZMK_IDLE_SLEEP_TIMEOUT`). The left-half connect sync skips on/off while the central is idle.
+- Gotcha: ZMK saves the idle auto-off as the persisted LED state, and deep-sleep wake is a reboot, so the central could boot with LEDs off (left stayed lit because the central pushes ON to it). `layer_color.c` forces ext power + LEDs on at the 5 s boot update, so RGB_TOG state is not kept across reboots. If the right half is dark: tap Media RGB_TOG (key right of Q row) or `settings_reset`.
 - `CONFIG_ZMK_RGB_UNDERGLOW_EXT_POWER=n`: RGB off no longer cuts LED power; Ext pwr key removed. RGB fx/hue/sat keys removed from Media.
-- Trackball knobs (build-time only): `PMW3610_CPI` (400), `SNIPE_CPI` (200), `SCROLL_TICK` (70), orientation 90 + invert X, 125 Hz SW polling. `scroll-layers = <NAV MAC_NAV>`, `snipe-layers = <SYM>` in the overlay.
+- Trackball (overlay, DT props on the `pixart,pmw3610-alt` node): `cpi = <400>`, `swap-xy; invert-x; invert-y;` (hardware-verified: old orientation 90 + invert X needed invert-y on the new driver), 125 Hz ~ `CONFIG_PMW3610_ALT_REPORT_INTERVAL_MIN=8`, `PMW3610_ALT_INIT_POWER_UP_EXTRA_DELAY_MS=1000`. Scroll feel = mapper + Y invert + scalers 1/7 and 1/10 (approx. old SCROLL_TICK 70, tune on hardware); slow = `zip_xy_scaler 1 2` (old SNIPE_CPI 200).
 
 ## Planned / open
 
 - (a) Flash + hardware test (back up `CURRENT.UF2` first): thumb order, tap/hold balanced timing, Z lock/unlock, scroll on Nav / slow on Sym, slot-5 Mac mode, layer colours on both halves, trackball with RGB off. If the ball still works with RGB off, re-enable the ext-power cut for battery.
-- (b) Later: upgrade to ZMK main + matching PMW3610 driver, then zmk-rgb-matrix for per-key layer/BT/battery indicators. Our C uses v0.3 APIs and needs porting; ZMK main has native layer locking that may replace `&lk`.
+- (b) Later: zmk-rgb-matrix (needs LED mapping) for per-key layer/BT/battery indicators; would replace underglow and `layer_color.c`. First flash of the main port: verify typing, trackball direction/scroll/slow, `&tog` locks, encoder, Studio; run `settings_reset` on both halves if behaviour is odd.
 - Layer BLE service: copy per keyboard for now; maybe a shared ZMK module later.
 - Corne build may not actually compile `layer_ble_service.c` (unverified — no object in the stale `build-out`).
 - Old "Keyboard Upgrade Plan" Fraedi page (#legends) holds the superseded merged-layout spec; the "Port the merged layout" item is dropped.

@@ -4,7 +4,7 @@
  *
  * Layers (indices in layers.h): BASE, MAC (firmware-driven, extras/src/mac_mode.c), NAV, MAC_NAV (conditional: MAC + NAV), SYM, MEDIA.
  * Trackball scrolls while NAV is topmost and goes slow while SYM is topmost (charybdis_right.overlay).
- * &lk (extras/src/layer_lock.c) locks NAV/SYM/MEDIA from the Z key of that layer.
+ * &tog on the Z key of NAV/SYM/MEDIA locks that layer (ZMK native layer locking).
  * LED colour follows the active layer (extras/src/layer_color.c).
  *
  * Key order (56): 4 rows x 12, then thumbs:
@@ -64,13 +64,6 @@
             bindings = <&mo>, <&kp>;
         };
 
-        // Layer lock: press locks the layer (re-activated whenever something deactivates it),
-        // press again unlocks. One lock at a time.
-        lk: lk {
-            compatible = "zmk,behavior-layer-lock";
-            #binding-cells = <1>;
-        };
-
         GUARD(boot,   &bootloader)
         GUARD(bt_clr, &bt BT_CLR)
 
@@ -125,7 +118,7 @@ ___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
 ___ &kp F1    &kp F2    &kp F3    &kp F4    &kp F5         &kp F6       &kp F7    &kp F8     &kp F9     &kp F10   &kp F11
 ___ &boot     XXX       XXX       &kp PSCRN XXX            U_RDO        U_PST     U_CPY      U_CUT      U_UND     &kp F12
 ___ &kp LGUI  &kp LALT  &kp LCTRL &kp LSHFT XXX            &kp LEFT    &kp DOWN  &kp UP     &kp RIGHT  &caps_word ___
-___ &lk NAV   &kp RALT  XXX       XXX       XXX            &kp INS      &kp HOME  &kp PG_DN  &kp PG_UP  &kp END   ___
+___ &tog NAV   &kp RALT  XXX       XXX       XXX            &kp INS      &kp HOME  &kp PG_DN  &kp PG_UP  &kp END   ___
                         ___       ___       ___            ___          ___
                                   ___       ___            &kp DEL
             >;
@@ -151,7 +144,7 @@ ___ ___ ___ ___ ___ ___    ___            &kp LG(LEFT)   ___            ___     
 ___ ___       ___       ___       ___       ___            ___        ___        ___        ___        ___        ___
 ___ &boot     XXX       XXX       XXX       XXX            &kp PLUS   &kp LBRC   &kp RBRC   &kp UNDER  &kp TILDE  ___
 ___ &kp LGUI  &kp LALT  &kp LCTRL &kp LSHFT XXX            &kp EQUAL  &kp LBKT   &kp RBKT   &kp MINUS  &kp GRAVE  ___
-___ &lk SYM   &kp RALT  XXX       XXX       XXX            &kp BSLH   &kp LPAR   &kp RPAR   &kp PIPE   XXX        ___
+___ &tog SYM   &kp RALT  XXX       XXX       XXX            &kp BSLH   &kp LPAR   &kp RPAR   &kp PIPE   XXX        ___
                         ___       ___       ___            ___        ___
                                   ___       ___            ___
             >;
@@ -164,7 +157,7 @@ ___ &lk SYM   &kp RALT  XXX       XXX       XXX            &kp BSLH   &kp LPAR  
 &bt_clr &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4     ___                ___             ___             ___             ___             ___
 ___     &boot        XXX          XXX          XXX          XXX              &rgb_ug RGB_TOG    &rgb_ug RGB_BRD &rgb_ug RGB_BRI &kp C_BRI_DN    &kp C_BRI_UP    ___
 ___     &kp LGUI     &kp LALT     &kp LCTRL    &kp LSHFT    XXX              XXX                &kp C_PREV      &kp C_VOL_DN    &kp C_VOL_UP    &kp C_NEXT      ___
-___     &lk MEDIA    &kp RALT     XXX          XXX          XXX              &out OUT_TOG       XXX             XXX             XXX             &boot           ___
+___     &tog MEDIA    &kp RALT     XXX          XXX          XXX              &out OUT_TOG       XXX             XXX             XXX             &boot           ___
                                   ___          ___          ___              ___                &kp C_PP
                                                ___          ___              &kp C_MUTE
             >;

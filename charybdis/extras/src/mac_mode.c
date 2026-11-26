@@ -14,13 +14,13 @@
 #define MAC_PROFILE 4 /* BT_SEL 4 */
 
 static int mac_mode_update(const zmk_event_t *eh) {
-    bool mac = zmk_endpoints_selected().transport == ZMK_TRANSPORT_BLE &&
+    bool mac = zmk_endpoint_get_selected().transport == ZMK_TRANSPORT_BLE &&
                zmk_ble_active_profile_index() == MAC_PROFILE;
 
     if (mac && !zmk_keymap_layer_active(MAC)) {
-        zmk_keymap_layer_activate(MAC);
+        zmk_keymap_layer_activate(MAC, false);
     } else if (!mac && zmk_keymap_layer_active(MAC)) {
-        zmk_keymap_layer_deactivate(MAC);
+        zmk_keymap_layer_deactivate(MAC, false);
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
