@@ -1,0 +1,5 @@
+description: Layer lock, press to lock a layer on (re-activated if anything deactivates it), press again to unlock
+
+compatible: "zmk,behavior-layer-lock"
+
+include: one_param.yaml
