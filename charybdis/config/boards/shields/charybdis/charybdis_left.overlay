@@ -77,3 +77,13 @@
 };
 
 #include "charybdis_rgb.dtsi"
+
+/* Target of the central's activity sync (extras/src/activity_sync.c); name must stay "wake". */
+/ {
+    behaviors {
+        wake: wake {
+            compatible = "zmk,behavior-wake";
+            #binding-cells = <0>;
+        };
+    };
+};

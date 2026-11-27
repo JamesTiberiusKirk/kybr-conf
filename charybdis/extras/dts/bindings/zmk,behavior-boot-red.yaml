@@ -1,0 +1,5 @@
+description: Paint this half's LEDs red, then reboot into the UF2 bootloader (like &bootloader).
+
+compatible: "zmk,behavior-boot-red"
+
+include: zero_param.yaml

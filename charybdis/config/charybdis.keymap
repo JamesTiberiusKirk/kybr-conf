@@ -64,7 +64,7 @@
             bindings = <&mo>, <&kp>;
         };
 
-        GUARD(boot,   &bootloader)
+        GUARD(boot,   &bootred)
         GUARD(bt_clr, &bt BT_CLR)
 
         scroll_enc: scroll_enc {
@@ -83,6 +83,16 @@
         };
     };
 
+    combos {
+        compatible = "zmk,combos";
+        // LMB + RMB thumbs together = middle click
+        combo_mclk {
+            timeout-ms = <30>;
+            key-positions = <53 54>;
+            bindings = <&mkp MCLK>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
@@ -90,11 +100,11 @@
             display-name = "Base";
             bindings = <
 &kp GRAVE &kp N1 &kp N2 &kp N3 &kp N4 &kp N5            &kp N6 &kp N7 &kp N8    &kp N9  &kp N0   &kp MINUS
-&kp LGUI  &kp Q  &kp W  &kp E  &kp R  &kp T             &kp Y  &kp U  &kp I     &kp O   &kp P    &kp RALT
+&kp LGUI  &kp Q  &kp W  &kp E  &kp R  &kp T             &kp Y  &kp U  &kp I     &kp O   &kp P    &kp BSPC
 &kp LCTRL &kp A  &kp S  &kp D  &kp F  &kp G             &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
 &kp LSHFT &kp Z  &kp X  &kp C  &kp V  &kp B             &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
               &u_lt MEDIA ESC &u_lt NAV SPACE &u_lt SYM TAB     &kp RET &kp SPACE
-                              &mkp LCLK       &mkp RCLK         &kp BSPC
+                              &mkp LCLK       &mkp RCLK         &kp RALT
             >;
             sensor-bindings = <&scroll_enc &scroll_enc>;
         };

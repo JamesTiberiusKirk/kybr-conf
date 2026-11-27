@@ -40,6 +40,14 @@
         local;                                                                           \
         fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-solid"; color = <rgb>; };       \
     };
+#define OVL_LOCAL_PULSE(n, cond, ks, rgb)                                                \
+    n: n {                                                                               \
+        compatible = "keypaw,rgb-overlay";                                               \
+        condition = <&cond>;                                                             \
+        keys = <ks>;                                                                     \
+        local;                                                                           \
+        fx_##n: fx_##n { compatible = "keypaw,rgb-matrix-breathe"; color = <rgb>; duration = <1600>; }; \
+    };
 #define OVL_PULSE(n, cond, ks, rgb)                                                      \
     n: n {                                                                               \
         compatible = "keypaw,rgb-overlay";                                               \
@@ -66,10 +74,14 @@
         cond_sym: cond_sym { compatible = "keypaw,rgb-condition-layer"; layer = <SYM>; only-topmost; };
         cond_media: cond_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
 
-        // battery of the half evaluating it (overlays below are `local`)
-        bat_ok: bat_ok { compatible = "keypaw,rgb-condition-battery"; above = <49>; };
-        bat_mid: bat_mid { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; };
-        bat_low: bat_low { compatible = "keypaw,rgb-condition-battery"; below = <20>; };
+        // battery of the half evaluating it (overlays below are `local`).
+        // "charging" = USB power present on that half (no charger telemetry: stays on when full).
+        bat_ok: bat_ok { compatible = "keypaw,rgb-condition-battery"; above = <49>; state = "discharging"; };
+        bat_mid: bat_mid { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; state = "discharging"; };
+        bat_low: bat_low { compatible = "keypaw,rgb-condition-battery"; below = <20>; state = "discharging"; };
+        bat_ok_chg: bat_ok_chg { compatible = "keypaw,rgb-condition-battery"; above = <49>; state = "charging"; };
+        bat_mid_chg: bat_mid_chg { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; state = "charging"; };
+        bat_low_chg: bat_low_chg { compatible = "keypaw,rgb-condition-battery"; below = <20>; state = "charging"; };
 
         BT_COND(0) BT_COND(1) BT_COND(2) BT_COND(3) BT_COND(4)
     };
@@ -115,6 +127,10 @@
     OVL_LOCAL(ov_bat_ok, bat_ok, 36 47, 0x2ee66b)
     OVL_LOCAL(ov_bat_mid, bat_mid, 36 47, 0xffd21a)
     OVL_LOCAL(ov_bat_low, bat_low, 36 47, 0xff3b3b)
+    // same colours, breathing while that half is on USB power
+    OVL_LOCAL_PULSE(ov_bat_ok_chg, bat_ok_chg, 36 47, 0x2ee66b)
+    OVL_LOCAL_PULSE(ov_bat_mid_chg, bat_mid_chg, 36 47, 0xffd21a)
+    OVL_LOCAL_PULSE(ov_bat_low_chg, bat_low_chg, 36 47, 0xff3b3b)
     // host Caps Lock (Caps Word is not visible to the module: ZMK exposes no state/event for it)
     OVL_KEYS(ov_caps, cond_caps, 36 47, 0xff3b3b)
 
@@ -128,4 +144,16 @@
     OVL_ALL(ov_media_dark, cond_media, 0x000000)
     OVL_KEYS(ov_media_lit, cond_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
     OVL_KEYS(ov_media_held, cond_media, 48, 0xf4f6f8)
+};
+
+/* &bootred: bootloader that paints this half red first (extras/src/behavior_boot_red.c).
+ * On both halves: it runs on the half the key is on. Name must stay <= 8 chars. */
+/ {
+    behaviors {
+        bootred: bootred {
+            compatible = "zmk,behavior-boot-red";
+            #binding-cells = <0>;
+            display-name = "Bootloader (red)";
+        };
+    };
 };

@@ -1,0 +1,5 @@
+description: Counts as local activity (resets the idle/sleep timer). Invoked on the left by the central's activity_sync.
+
+compatible: "zmk,behavior-wake"
+
+include: zero_param.yaml
