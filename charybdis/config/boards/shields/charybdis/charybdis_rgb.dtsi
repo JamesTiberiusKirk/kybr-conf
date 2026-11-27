@@ -3,7 +3,7 @@
  * Included by charybdis_left/right.overlay after their rgb_matrix node; layers.h comes from charybdis.dtsi.
  *
  * Everything not explicitly lit is OFF (no dimming). Order (later overlays paint on top):
- *   1. Base: black, plus the three layer thumbs in their layer colours (48 Media purple, 49 Nav teal, 50 Sym green).
+ *   1. Base: black, plus the three layer thumbs in their layer colours (50 Media purple, 49 Nav teal, 52 Sym green (right Space thumb)).
  *   2. Status on Base: BT slot keys 1-5 (central), battery on the outer Shift keys (local per half), Caps Lock.
  *   3. Per layer (NAV / SYM / MEDIA, topmost only; MAC and MAC_NAV are invisible): a black all-leds overlay
  *      fully replaces the board (this also hides the status lights), then only that layer's keys that do
@@ -100,10 +100,10 @@
         fx_base: fx_base { compatible = "keypaw,rgb-matrix-solid"; color = <0xffa050>; };  /* warm white */
     };
 
-    // Base: only the three layer thumbs (Media / Nav / Sym), always on, in their layer colours
-    OVL_BASE(ov_base_media, 48, 0x9500ff)
+    // Base: only the three layer thumbs (Media 50 / Nav 49 on the left, Sym 52 on the right), always on, in their layer colours
+    OVL_BASE(ov_base_media, 50, 0x9500ff)
     OVL_BASE(ov_base_nav, 49, 0x00ffd4)
-    OVL_BASE(ov_base_sym, 50, 0x00ff00)
+    OVL_BASE(ov_base_sym, 52, 0x00ff00)
 
     // 2. Status. Only the active BT slot's state is known to the module: green = connected,
     //    blue pulse = connecting/bonded but not connected, red pulse = open (nothing paired).
@@ -140,10 +140,10 @@
     OVL_KEYS(ov_nav_held, cond_nav, 49, 0xf4f6f8)
     OVL_ALL(ov_sym_dark, cond_sym, 0x000000)
     OVL_KEYS(ov_sym_lit, cond_sym, 18 19 20 21 22 30 31 32 33 34 42 43 44 45, 0x00ff00)
-    OVL_KEYS(ov_sym_held, cond_sym, 50, 0xf4f6f8)
+    OVL_KEYS(ov_sym_held, cond_sym, 52, 0xf4f6f8)
     OVL_ALL(ov_media_dark, cond_media, 0x000000)
     OVL_KEYS(ov_media_lit, cond_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
-    OVL_KEYS(ov_media_held, cond_media, 48, 0xf4f6f8)
+    OVL_KEYS(ov_media_held, cond_media, 50, 0xf4f6f8)
 };
 
 /* &bootred: bootloader that paints this half red first (extras/src/behavior_boot_red.c).

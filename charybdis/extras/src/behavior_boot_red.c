@@ -6,9 +6,11 @@
 
 #include <zephyr/device.h>
 #include <zephyr/drivers/led_strip.h>
-#include <zephyr/sys/reboot.h>
 #include <drivers/behavior.h>
 #include <dt-bindings/zmk/reset.h>
+
+#include <hal/nrf_power.h>
+#include <cmsis_core.h>
 
 #include <zmk/behavior.h>
 
@@ -30,7 +32,12 @@ static int boot_red_pressed(struct zmk_behavior_binding *binding,
      * can't overwrite the red before the reboot. */
     k_work_queue_drain(kp_rgb_work_q(), true);
     led_strip_update_rgb(DEVICE_DT_GET(STRIP), px, LEDS);
-    sys_reboot(RST_UF2);
+    /* Write the Adafruit UF2 magic straight into GPREGRET and reset: exactly what ZMK v0.3
+     * (Zephyr 3.5, NRF_STORE_REBOOT_TYPE_GPREGRET) did for &bootloader. On Zephyr 4.1 neither
+     * sys_reboot(RST_UF2) nor bootmode_set() + warm reboot kept these clone boards in the
+     * bootloader (hardware-observed 2026-11-27). */
+    nrf_power_gpregret_set(NRF_POWER, 0, RST_UF2);
+    NVIC_SystemReset();
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
