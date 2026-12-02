@@ -126,7 +126,7 @@ ___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
             // All thumbs transparent (fall through to Base) so the thumb layer keys keep working while locked.
             bindings = <
 ___ &kp F1    &kp F2    &kp F3    &kp F4    &kp F5         &kp F6       &kp F7    &kp F8     &kp F9     &kp F10   &kp F11
-___ &boot     XXX       XXX       &kp PSCRN XXX            U_RDO        U_PST     U_CPY      U_CUT      U_UND     &kp F12
+___ &boot     &mkp MB4  &mkp MB5  &kp PSCRN XXX            U_RDO        U_PST     U_CPY      U_CUT      U_UND     &kp F12
 ___ &kp LGUI  &kp LALT  &kp LCTRL &kp LSHFT XXX            &kp LEFT    &kp DOWN  &kp UP     &kp RIGHT  &caps_word ___
 ___ &tog NAV   &kp RALT  XXX       XXX       XXX            &kp INS      &kp HOME  &kp PG_DN  &kp PG_UP  &kp END   ___
                         ___       ___       ___            ___          ___

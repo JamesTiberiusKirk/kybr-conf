@@ -75,11 +75,12 @@
         cond_media: cond_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
 
         // battery of the half evaluating it (overlays below are `local`).
-        // "charging" = USB power present on that half (no charger telemetry: stays on when full).
+        // "charging" = USB power present on that half (no charger telemetry; 100% = solid, the reading is voltage-based).
         bat_ok: bat_ok { compatible = "keypaw,rgb-condition-battery"; above = <49>; state = "discharging"; };
         bat_mid: bat_mid { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; state = "discharging"; };
         bat_low: bat_low { compatible = "keypaw,rgb-condition-battery"; below = <20>; state = "discharging"; };
-        bat_ok_chg: bat_ok_chg { compatible = "keypaw,rgb-condition-battery"; above = <49>; state = "charging"; };
+        bat_ok_chg: bat_ok_chg { compatible = "keypaw,rgb-condition-battery"; above = <49>; below = <100>; state = "charging"; };
+        bat_full_chg: bat_full_chg { compatible = "keypaw,rgb-condition-battery"; above = <99>; state = "charging"; };
         bat_mid_chg: bat_mid_chg { compatible = "keypaw,rgb-condition-battery"; above = <19>; below = <50>; state = "charging"; };
         bat_low_chg: bat_low_chg { compatible = "keypaw,rgb-condition-battery"; below = <20>; state = "charging"; };
 
@@ -127,7 +128,8 @@
     OVL_LOCAL(ov_bat_ok, bat_ok, 36 47, 0x2ee66b)
     OVL_LOCAL(ov_bat_mid, bat_mid, 36 47, 0xffd21a)
     OVL_LOCAL(ov_bat_low, bat_low, 36 47, 0xff3b3b)
-    // same colours, breathing while that half is on USB power
+    // on USB power: solid green at 100%, otherwise the same colours breathing
+    OVL_LOCAL(ov_bat_full_chg, bat_full_chg, 36 47, 0x2ee66b)
     OVL_LOCAL_PULSE(ov_bat_ok_chg, bat_ok_chg, 36 47, 0x2ee66b)
     OVL_LOCAL_PULSE(ov_bat_mid_chg, bat_mid_chg, 36 47, 0xffd21a)
     OVL_LOCAL_PULSE(ov_bat_low_chg, bat_low_chg, 36 47, 0xff3b3b)
@@ -136,7 +138,7 @@
 
     // 3. Layers
     OVL_ALL(ov_nav_dark, cond_nav, 0x000000)
-    OVL_KEYS(ov_nav_lit, cond_nav, 1 2 3 4 5 6 7 8 9 10 11 16 18 19 20 21 22 23 30 31 32 33 34 42 43 44 45 46 55, 0x00ffd4)
+    OVL_KEYS(ov_nav_lit, cond_nav, 1 2 3 4 5 6 7 8 9 10 11 14 15 16 18 19 20 21 22 23 30 31 32 33 34 42 43 44 45 46 55, 0x00ffd4)
     OVL_KEYS(ov_nav_held, cond_nav, 49, 0xf4f6f8)
     OVL_ALL(ov_sym_dark, cond_sym, 0x000000)
     OVL_KEYS(ov_sym_lit, cond_sym, 18 19 20 21 22 30 31 32 33 34 42 43 44 45, 0x00ff00)

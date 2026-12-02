@@ -132,7 +132,8 @@
         scroll {
             layers = <MAC_NAV NAV>;
             // ball -> wheel (driver invert-y already gives the right scroll direction), ~1 wheel step per 70 counts (old SCROLL_TICK)
-            input-processors = <&zip_xy_to_scroll_mapper>,
+            // horizontal also natural: Linux REL_HWHEEL is the opposite sign of the pointer X
+            input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>,
                                <&zip_scroll_scaler 1 7>, <&zip_scroll_scaler 1 10>;
         };
     };

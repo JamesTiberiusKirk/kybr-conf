@@ -3,6 +3,7 @@
 
 set -e  # Exit on any error
 set -o pipefail  # Catch errors in pipes
+cd "$(dirname "$0")"  # run from anywhere
 
 echo "Cleaning up old firmware"
 rm -rf ./firmware/
