@@ -15,6 +15,7 @@ wait_board() {
     udevadm settle 2>/dev/null || true
     serial=$(udevadm info --query=property --name="$DEV" 2>/dev/null | sed -n 's/^ID_SERIAL_SHORT=//p')
     [ -n "$serial" ] || { echo "✗ couldn't read board serial"; exit 1; }
+    echo "  found board $serial at $DEV"
 }
 
 flash_board() {
@@ -28,10 +29,14 @@ flash_board() {
         mnt=$(findmnt -n -o TARGET "$DEV")
     fi
 
+    echo "  mounted at $mnt"
+    echo "→ flashing $side half: $uf2 ($(du -h "$uf2" | cut -f1))..."
+
     # board reboots as soon as the copy lands, so cp/sync may complain
     cp "$uf2" "$mnt/" 2>/dev/null || true
     sync 2>/dev/null || true
 
+    echo "  copied, waiting for the board to reboot..."
     until [ ! -e "$DEV" ]; do sleep 0.5; done
     echo "✓ $side flashed"
 }
@@ -53,6 +58,7 @@ run() {
         echo "✗ that's the $known half, expected $1"; exit 1
     fi
 
+    echo "  this is the $known half"
     flash_board "$known"
 }
 

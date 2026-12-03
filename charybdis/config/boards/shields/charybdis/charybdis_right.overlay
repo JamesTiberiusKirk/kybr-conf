@@ -121,7 +121,7 @@
         compatible = "zmk,input-listener";
         device = <&trackball>;
         // First matching override wins and matches ANY active layer, so list them topmost first:
-        // MEDIA (plain pointer) > SYM (slow) > MAC_NAV / NAV (scroll).
+        // MEDIA (plain pointer) > SYM (slow) > MAC_NAV (coarse scroll) > NAV (smooth scroll).
         media {
             layers = <MEDIA>;
         };
@@ -129,12 +129,21 @@
             layers = <SYM>;
             input-processors = <&zip_xy_scaler 1 2>;
         };
-        scroll {
-            layers = <MAC_NAV NAV>;
-            // ball -> wheel (driver invert-y already gives the right scroll direction), ~1 wheel step per 70 counts (old SCROLL_TICK)
-            // horizontal also natural: Linux REL_HWHEEL is the opposite sign of the pointer X
+        // Mac first (MAC_NAV is only ever active together with NAV). macOS ignores the HID resolution
+        // multiplier and ZMK sends fine units to every host, so the Mac keeps the coarse ~1 click per 70 counts.
+        scroll_mac {
+            layers = <MAC_NAV>;
             input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>,
                                <&zip_scroll_scaler 1 7>, <&zip_scroll_scaler 1 10>;
+        };
+        scroll {
+            layers = <NAV>;
+            // ball -> wheel (driver invert-y already gives the right scroll direction).
+            // Smooth scrolling: 16 units = 1 wheel click, so 1/4 keeps about the old speed
+            // (~1 click per 70 counts) in 16x finer steps. Tune on hardware.
+            // horizontal also natural: Linux REL_HWHEEL is the opposite sign of the pointer X
+            input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>,
+                               <&zip_scroll_scaler 1 4>;
         };
     };
 };

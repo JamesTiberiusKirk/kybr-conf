@@ -2,7 +2,7 @@
  * Charybdis 4x6 — "v2" keymap: Miryoku-style (QWERTY, no home row mods) adapted for this board.
  * Spec: Fraedi page "Charybdis Miryoku", v2 tab.
  *
- * Layers (indices in layers.h): BASE, MAC (firmware-driven, extras/src/mac_mode.c), NAV, MAC_NAV (conditional: MAC + NAV), SYM, MEDIA.
+ * Layers (indices in layers.h): BASE, MAC (firmware-driven, extras/src/mac_mode.c), NAV, MAC_NAV (conditional: MAC + NAV), SYM, MEDIA, PFX (empty, held B; drives the B key light).
  * Trackball scrolls while NAV is topmost and goes slow while SYM is topmost (charybdis_right.overlay).
  * &tog on the Z key of NAV/SYM/MEDIA locks that layer (ZMK native layer locking).
  * LEDs: gudzpoos zmk-rgb-matrix (effects in boards/shields/charybdis/charybdis_rgb.dtsi).
@@ -57,11 +57,22 @@
         u_lt: u_lt {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            tapping-term-ms = <200>;
+            tapping-term-ms = <170>;
             flavor = "balanced";
             quick-tap-ms = <175>;
-            require-prior-idle-ms = <150>;
+            require-prior-idle-ms = <120>;
             bindings = <&mo>, <&kp>;
+        };
+
+        // B: tap b, hold = Ctrl+B once (tmux prefix). tap-preferred + prior idle so it does not fire mid-word.
+        b_ht: b_ht {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            flavor = "tap-preferred";
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <120>;
+            bindings = <&ctrl_b>, <&kp>;
         };
 
         GUARD(boot,   &bootred)
@@ -72,6 +83,18 @@
             #sensor-binding-cells = <0>;
             bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
             tap-ms = <64>;
+        };
+    };
+
+    macros {
+        // Hold side of &b_ht: send Ctrl+B once, then keep PFX on until release (PFX only drives the B key light)
+        ctrl_b: ctrl_b {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&macro_tap &kp LC(B)>,
+                       <&macro_press &mo PFX>,
+                       <&macro_pause_for_release>,
+                       <&macro_release &mo PFX>;
         };
     };
 
@@ -102,7 +125,7 @@
 &kp GRAVE &kp N1 &kp N2 &kp N3 &kp N4 &kp N5            &kp N6 &kp N7 &kp N8    &kp N9  &kp N0   &kp MINUS
 &kp TAB   &kp Q  &kp W  &kp E  &kp R  &kp T             &kp Y  &kp U  &kp I     &kp O   &kp P    &kp BSPC
 &kp LCTRL &kp A  &kp S  &kp D  &kp F  &kp G             &kp H  &kp J  &kp K     &kp L   &kp SEMI &kp SQT
-&kp LSHFT &kp Z  &kp X  &kp C  &kp V  &kp B             &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
+&kp LSHFT &kp Z  &kp X  &kp C  &kp V  &b_ht 0 B        &kp N  &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
               &kp LGUI        &u_lt NAV SPACE &u_lt MEDIA ESC   &kp RET &u_lt SYM SPACE
                               &mkp LCLK       &mkp RCLK         &kp RALT
             >;
@@ -170,6 +193,19 @@ ___     &kp LGUI     &kp LALT     &kp LCTRL    &kp LSHFT    XXX              XXX
 ___     &tog MEDIA    &kp RALT     XXX          XXX          XXX              &out OUT_TOG       XXX             XXX             XXX             &boot           ___
                                   ___          ___          ___              ___                &kp C_PP
                                                ___          ___              &kp C_MUTE
+            >;
+        };
+
+        pfx_layer {
+            display-name = "CtrlB";
+            // Empty on purpose: held B turns it on only so the RGB module can light the B key (see layers.h).
+            bindings = <
+___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+            ___ ___ ___    ___ ___
+                ___ ___    ___
             >;
         };
 

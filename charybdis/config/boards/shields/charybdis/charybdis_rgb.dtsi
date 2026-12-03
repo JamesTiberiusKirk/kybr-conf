@@ -8,6 +8,7 @@
  *   3. Per layer (NAV / SYM / MEDIA, topmost only; MAC and MAC_NAV are invisible): a black all-leds overlay
  *      fully replaces the board (this also hides the status lights), then only that layer's keys that do
  *      something light in the layer colour and the held thumb in white.
+ *   4. Held B (PFX layer): the B key (41) in blue on top of everything.
  * Colours (hue, 100% sat): BASE 220, NAV 170 teal 0x00ffd4, SYM green 0x00ff00, MEDIA 275 purple 0x9500ff.
  * Key lists are the lit keys of the page "Charybdis Miryoku" v2 tab (positions as in the keymap).
  */
@@ -73,6 +74,7 @@
         cond_nav: cond_nav { compatible = "keypaw,rgb-condition-or"; conditions = <&top_nav &top_mac_nav>; };
         cond_sym: cond_sym { compatible = "keypaw,rgb-condition-layer"; layer = <SYM>; only-topmost; };
         cond_media: cond_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
+        cond_pfx: cond_pfx { compatible = "keypaw,rgb-condition-layer"; layer = <PFX>; };
 
         // battery of the half evaluating it (overlays below are `local`).
         // "charging" = USB power present on that half (no charger telemetry; 100% = solid, the reading is voltage-based).
@@ -146,6 +148,8 @@
     OVL_ALL(ov_media_dark, cond_media, 0x000000)
     OVL_KEYS(ov_media_lit, cond_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
     OVL_KEYS(ov_media_held, cond_media, 50, 0xf4f6f8)
+    // 4. B held (PFX): the B key (41) in blue, on top of everything
+    OVL_KEYS(ov_pfx, cond_pfx, 41, 0x3d8bff)
 };
 
 /* &bootred: bootloader that paints this half red first (extras/src/behavior_boot_red.c).

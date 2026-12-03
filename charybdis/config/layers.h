@@ -8,5 +8,6 @@
 #define MAC_NAV 3  /* conditional: MAC + NAV */
 #define SYM     4
 #define MEDIA   5
+#define PFX     6  /* held B: Ctrl+B sent once; the layer is empty and only drives the B key light */
 
 #endif
