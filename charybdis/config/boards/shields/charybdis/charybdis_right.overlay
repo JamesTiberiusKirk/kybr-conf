@@ -63,6 +63,7 @@
         swap-xy;   // old CONFIG_PMW3610_ORIENTATION_90 (direction unverified on hardware)
         invert-x;
         invert-y;  // hardware-tested: Y was flipped with swap-xy + invert-x only
+        force-awake; // no sensor rest modes while ZMK is active (laggy first nudge otherwise)
         evt-type = <INPUT_EV_REL>;
         x-input-code = <INPUT_REL_X>;
         y-input-code = <INPUT_REL_Y>;
