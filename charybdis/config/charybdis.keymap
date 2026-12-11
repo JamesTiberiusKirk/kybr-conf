@@ -2,7 +2,7 @@
  * Charybdis 4x6 — "v2" keymap: Miryoku-style (QWERTY, no home row mods) adapted for this board.
  * Spec: Fraedi page "Charybdis Miryoku", v2 tab.
  *
- * Layers (indices in layers.h): BASE, MAC (firmware-driven, extras/src/mac_mode.c), NAV, MAC_NAV (conditional: MAC + NAV), SYM, MEDIA, PFX (empty, held B; drives the B key light).
+ * Layers (indices in layers.h): BASE, MAC (firmware-driven, extras/src/mac_mode.c), GAME (toggle: MEDIA + G), NAV, MAC_NAV (conditional: MAC + NAV), SYM, MEDIA, GAME_MEDIA (conditional: GAME + MEDIA), PFX (empty, held B; drives the B key light).
  * Trackball scrolls while NAV is topmost and goes slow while SYM is topmost (charybdis_right.overlay).
  * &tog on the Z key of NAV/SYM/MEDIA locks that layer (ZMK native layer locking).
  * LEDs: gudzpoos zmk-rgb-matrix (effects in boards/shields/charybdis/charybdis_rgb.dtsi).
@@ -104,6 +104,10 @@
             if-layers = <MAC NAV>;
             then-layer = <MAC_NAV>;
         };
+        game_media {
+            if-layers = <GAME MEDIA>;
+            then-layer = <GAME_MEDIA>;
+        };
     };
 
     combos {
@@ -113,6 +117,7 @@
             timeout-ms = <30>;
             key-positions = <53 54>;
             bindings = <&mkp MCLK>;
+            layers = <BASE MAC NAV MAC_NAV SYM MEDIA>; // not on GAME: 53/54 are G and Esc there
         };
     };
 
@@ -141,6 +146,20 @@ ___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
 ___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
             ___ ___ ___    ___ ___
                 ___ ___    ___
+            >;
+        };
+
+        game_layer {
+            display-name = "Game";
+            // Number row as on Base, letters shifted one column right (WASD on the ESDF keys); right half falls through to Base.
+            // On/off: hold MEDIA, tap the G key (29). NAV/MEDIA are plain holds on the outer column.
+            bindings = <
+&kp GRAVE &kp N1    &kp N2 &kp N3 &kp N4 &kp N5    ___ ___ ___ ___ ___ ___
+&kp LGUI  &kp TAB   &kp Q  &kp W  &kp E  &kp R     ___ ___ ___ ___ ___ ___
+&mo NAV   &kp LSHFT &kp A  &kp S  &kp D  &kp F     ___ ___ ___ ___ ___ ___
+&mo MEDIA &kp LCTRL &kp Z  &kp X  &kp C  &kp V     ___ ___ ___ ___ ___ ___
+                    &kp T &kp SPACE &kp B          ___ ___
+                              &kp G &kp ESC        ___
             >;
         };
 
@@ -189,10 +208,23 @@ ___ &tog SYM   &kp RALT  XXX       XXX       XXX            &kp BSLH   &kp LPAR 
             bindings = <
 &bt_clr &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4     ___                ___             ___             ___             ___             ___
 ___     &boot        XXX          XXX          XXX          XXX              &rgb_matrix RGB_TOG    &rgb_matrix RGB_BRD &rgb_matrix RGB_BRI &kp C_BRI_DN    &kp C_BRI_UP    ___
-___     &kp LGUI     &kp LALT     &kp LCTRL    &kp LSHFT    XXX              XXX                &kp C_PREV      &kp C_VOL_DN    &kp C_VOL_UP    &kp C_NEXT      ___
+___     &kp LGUI     &kp LALT     &kp LCTRL    &kp LSHFT    &tog GAME        XXX                &kp C_PREV      &kp C_VOL_DN    &kp C_VOL_UP    &kp C_NEXT      ___
 ___     &tog MEDIA    &kp RALT     XXX          XXX          XXX              &out OUT_TOG       XXX             XXX             XXX             &boot           ___
                                   ___          ___          ___              ___                &kp C_PP
                                                ___          ___              &kp C_MUTE
+            >;
+        };
+
+        game_media_layer {
+            display-name = "GameMed";
+            // MEDIA while in GAME: no BT clear/select, no boot, no layer lock (a pinky slip must not drop the connection)
+            bindings = <
+XXX XXX XXX XXX XXX XXX    ___ ___ ___ ___ ___ ___
+___ XXX ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+___ ___ ___ ___ ___ ___    ___ ___ ___ ___ ___ ___
+___ XXX ___ ___ ___ ___    ___ ___ ___ ___ XXX ___
+            ___ ___ ___    ___ ___
+                ___ ___    ___
             >;
         };
 

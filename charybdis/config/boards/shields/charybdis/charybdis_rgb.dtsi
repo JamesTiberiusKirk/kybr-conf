@@ -5,7 +5,7 @@
  * Everything not explicitly lit is OFF (no dimming). Order (later overlays paint on top):
  *   1. Base: black, plus the three layer thumbs in their layer colours (50 Media purple, 49 Nav teal, 52 Sym green (right Space thumb)).
  *   2. Status on Base: BT slot keys 1-5 (central), battery on the outer Shift keys (local per half), Caps Lock.
- *   3. Per layer (NAV / SYM / MEDIA, topmost only; MAC and MAC_NAV are invisible): a black all-leds overlay
+ *   3. Per layer (GAME / NAV / SYM / MEDIA, topmost only; MAC, MAC_NAV and GAME_MEDIA are invisible): a black all-leds overlay
  *      fully replaces the board (this also hides the status lights), then only that layer's keys that do
  *      something light in the layer colour and the held thumb in white.
  *   4. Held B (PFX layer): the B key (41) in blue on top of everything.
@@ -73,7 +73,13 @@
         top_mac_nav: top_mac_nav { compatible = "keypaw,rgb-condition-layer"; layer = <MAC_NAV>; only-topmost; };
         cond_nav: cond_nav { compatible = "keypaw,rgb-condition-or"; conditions = <&top_nav &top_mac_nav>; };
         cond_sym: cond_sym { compatible = "keypaw,rgb-condition-layer"; layer = <SYM>; only-topmost; };
-        cond_media: cond_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
+        // MEDIA also counts while GAME_MEDIA is on top of it
+        top_media: top_media { compatible = "keypaw,rgb-condition-layer"; layer = <MEDIA>; only-topmost; };
+        top_gmedia: top_gmedia { compatible = "keypaw,rgb-condition-layer"; layer = <GAME_MEDIA>; only-topmost; };
+        cond_media: cond_media { compatible = "keypaw,rgb-condition-or"; conditions = <&top_media &top_gmedia>; };
+        cond_game: cond_game { compatible = "keypaw,rgb-condition-layer"; layer = <GAME>; only-topmost; };
+        game_on: game_on { compatible = "keypaw,rgb-condition-layer"; layer = <GAME>; };
+        nav_in_game: nav_in_game { compatible = "keypaw,rgb-condition-and"; conditions = <&cond_nav &game_on>; };
         cond_pfx: cond_pfx { compatible = "keypaw,rgb-condition-layer"; layer = <PFX>; };
 
         // battery of the half evaluating it (overlays below are `local`).
@@ -139,15 +145,30 @@
     OVL_KEYS(ov_caps, cond_caps, 36 47, 0xff3b3b)
 
     // 3. Layers
+    // GAME: right half dark except the Sym thumb. Red = move, blue = walk/crouch/jump, yellow = weapons,
+    // NAV/MEDIA keys in their layer colours, white = the rest.
+    OVL_ALL(ov_game_dark, cond_game, 0x000000)
+    OVL_KEYS(ov_game_rest, cond_game, 0 12 13 14 16 17 29 38 39 40 41 48 50 53 54, 0xf4f6f8)
+    OVL_KEYS(ov_game_move, cond_game, 15 26 27 28, 0xff0000)
+    OVL_KEYS(ov_game_mods, cond_game, 25 37 49, 0x0040ff)
+    OVL_KEYS(ov_game_guns, cond_game, 1 2 3 4 5, 0xffd21a)
+    OVL_KEYS(ov_game_nav, cond_game, 24, 0x00ffd4)
+    OVL_KEYS(ov_game_media, cond_game, 36, 0x9500ff)
+    OVL_KEYS(ov_game_sym, cond_game, 52, 0x00ff00)
     OVL_ALL(ov_nav_dark, cond_nav, 0x000000)
     OVL_KEYS(ov_nav_lit, cond_nav, 1 2 3 4 5 6 7 8 9 10 11 14 15 16 18 19 20 21 22 23 30 31 32 33 34 42 43 44 45 46 55, 0x00ffd4)
     OVL_KEYS(ov_nav_held, cond_nav, 49, 0xf4f6f8)
+    OVL_KEYS(ov_gnav_thumb, nav_in_game, 49, 0x000000) /* in GAME the held NAV key is 24, not the thumb */
+    OVL_KEYS(ov_gnav_held, nav_in_game, 24, 0xf4f6f8)
     OVL_ALL(ov_sym_dark, cond_sym, 0x000000)
     OVL_KEYS(ov_sym_lit, cond_sym, 18 19 20 21 22 30 31 32 33 34 42 43 44 45, 0x00ff00)
     OVL_KEYS(ov_sym_held, cond_sym, 52, 0xf4f6f8)
     OVL_ALL(ov_media_dark, cond_media, 0x000000)
-    OVL_KEYS(ov_media_lit, cond_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
-    OVL_KEYS(ov_media_held, cond_media, 50, 0xf4f6f8)
+    OVL_KEYS(ov_media_lit, top_media, 0 1 2 3 4 5 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff)
+    OVL_KEYS(ov_media_held, top_media, 50, 0xf4f6f8)
+    OVL_KEYS(ov_gmedia_lit, top_gmedia, 18 19 20 21 22 31 32 33 34 42 52 55, 0x9500ff) /* BT keys blocked in GAME */
+    OVL_KEYS(ov_gmedia_held, top_gmedia, 36, 0xf4f6f8)
+    OVL_KEYS(ov_media_game, cond_media, 29, 0xff0000) /* G: GAME on/off */
     // 4. B held (PFX): the B key (41) in blue, on top of everything
     OVL_KEYS(ov_pfx, cond_pfx, 41, 0x3d8bff)
 };
