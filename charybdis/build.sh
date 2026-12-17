@@ -25,6 +25,7 @@ if ! docker run --rm \
         set -e  # Exit on error inside docker
         [ ! -d .west ] && west init -l config/ || echo 'Workspace already initialized'
         west update
+        git -C zmk apply -R --check ../patches/zmk-host-disconnect-battery.patch 2>/dev/null || git -C zmk apply ../patches/zmk-host-disconnect-battery.patch
         west build -s zmk/app -b nice_nano//zmk -d build-out/left -- -DSHIELD=charybdis_left -DZMK_CONFIG=/workspace/config -DZMK_EXTRA_MODULES=/workspace/extras -DCMAKE_PREFIX_PATH=/workspace/zephyr/share/zephyr-package/cmake
         mkdir -p firmware
         cp build-out/left/zephyr/zmk.uf2 firmware/charybdis_left.uf2

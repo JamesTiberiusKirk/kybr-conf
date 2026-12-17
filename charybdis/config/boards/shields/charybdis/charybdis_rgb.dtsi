@@ -114,24 +114,24 @@
     OVL_BASE(ov_base_nav, 49, 0x00ffd4)
     OVL_BASE(ov_base_sym, 52, 0x00ff00)
 
-    // 2. Status. Only the active BT slot's state is known to the module: green = connected,
+    // 2. Status. Only the active BT slot's state is known to the module: Media purple = connected,
     //    blue pulse = connecting/bonded but not connected, red pulse = open (nothing paired).
     //    Inactive slots show Base blue (no paired/empty info for them).
     OVL_PULSE(ov_bt0_dis, bt0_dis, 1, 0x3d8bff)
     OVL_PULSE(ov_bt0_open, bt0_open, 1, 0xff3b3b)
-    OVL_KEYS(ov_bt0_on, bt0_on, 1, 0x2ee66b)
+    OVL_KEYS(ov_bt0_on, bt0_on, 1, 0x9500ff)
     OVL_PULSE(ov_bt1_dis, bt1_dis, 2, 0x3d8bff)
     OVL_PULSE(ov_bt1_open, bt1_open, 2, 0xff3b3b)
-    OVL_KEYS(ov_bt1_on, bt1_on, 2, 0x2ee66b)
+    OVL_KEYS(ov_bt1_on, bt1_on, 2, 0x9500ff)
     OVL_PULSE(ov_bt2_dis, bt2_dis, 3, 0x3d8bff)
     OVL_PULSE(ov_bt2_open, bt2_open, 3, 0xff3b3b)
-    OVL_KEYS(ov_bt2_on, bt2_on, 3, 0x2ee66b)
+    OVL_KEYS(ov_bt2_on, bt2_on, 3, 0x9500ff)
     OVL_PULSE(ov_bt3_dis, bt3_dis, 4, 0x3d8bff)
     OVL_PULSE(ov_bt3_open, bt3_open, 4, 0xff3b3b)
-    OVL_KEYS(ov_bt3_on, bt3_on, 4, 0x2ee66b)
+    OVL_KEYS(ov_bt3_on, bt3_on, 4, 0x9500ff)
     OVL_PULSE(ov_bt4_dis, bt4_dis, 5, 0x3d8bff)
     OVL_PULSE(ov_bt4_open, bt4_open, 5, 0xff3b3b)
-    OVL_KEYS(ov_bt4_on, bt4_on, 5, 0x2ee66b)
+    OVL_KEYS(ov_bt4_on, bt4_on, 5, 0x9500ff)
     // battery on the outer Shift keys (36 left, 47 right); each half renders its own charge
     OVL_LOCAL(ov_bat_ok, bat_ok, 36 47, 0x2ee66b)
     OVL_LOCAL(ov_bat_mid, bat_mid, 36 47, 0xffd21a)
